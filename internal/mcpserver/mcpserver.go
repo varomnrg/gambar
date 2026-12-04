@@ -21,11 +21,9 @@ import (
 )
 
 // Instructions guide agents across tools (D29). The first 512 characters carry the routing rule.
-const Instructions = `gambar hosts images and returns links. ROUTING: for one or two small images, call upload_image with base64 data. For more than 3 files, or any file over 2 MB, call create_upload_session once and send the files with curl (file bytes never pass through your context): curl -sS -F file=@a.png -F file=@b.png <upload_url>; run up to 8 such requests in parallel; each response lists the links in file order.
+const Instructions = `gambar hosts images and returns links. ROUTING: 1-2 small images: upload_image (base64). More than 3 files or any over 2 MB: call create_upload_session once, then curl -sS -F file=@a.png -F file=@b.png <upload_url>, up to 8 requests in parallel; links come back in file order. Links are public by default: pass public:false or ask the user before uploading anything sensitive. Test runs: set temporary:true, then delete_image them when done. Never paste private details (GPS, camera, OCR text) publicly.
 
-PRIVACY: new images are public by link by default. Pass public:false, or ask the user first, for anything that could be sensitive (credentials, personal data, private chats). Never paste an image's private details (camera, GPS location, OCR text) into public places.
-
-TEST RUNS: create the session with temporary:true and an album or tag naming the run; when done, delete those images with delete_image. Agents can permanently delete only their own temporary session uploads; anything else goes to the Trash with trash_image, and only the user empties the Trash.
+TEST RUNS: also name the run in an album or tag. Agents can permanently delete only their own temporary session uploads; anything else goes to the Trash with trash_image, and only the user empties the Trash.
 
 FINDING: list_images searches titles, descriptions, tags and the text inside images. get_image with preview:true lets you see an image. Organise with tags (free labels), one folder album per image, and smart albums (saved rules).
 

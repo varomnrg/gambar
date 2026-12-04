@@ -79,7 +79,10 @@ func ago(t time.Time) string {
 func (s *Server) Private() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", health)
-	mux.Handle("/mcp", s.mcp())
+	m := s.mcp()
+	for _, method := range []string{"GET", "POST", "DELETE", "OPTIONS"} {
+		mux.Handle(method+" /mcp", m)
+	}
 	mux.HandleFunc("POST /u/{secret}", s.upload)
 	mux.HandleFunc("GET /rupa/", s.rupa)
 	mux.Handle("GET /static/", staticHandler())
@@ -578,12 +581,12 @@ func (s *Server) emptyTrash(w http.ResponseWriter, r *http.Request) {
 
 // dashUpload takes drag-and-drop or paste uploads (one or more "file" parts) and answers JSON.
 func (s *Server) dashUpload(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 50*(s.App.Cfg.MaxImageBytes+64<<10))
 	mr, err := r.MultipartReader()
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_request"})
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, 50*(s.App.Cfg.MaxImageBytes+64<<10))
 	var out []UploadResult
 	album := int64(0)
 	for {

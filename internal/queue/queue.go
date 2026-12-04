@@ -129,7 +129,7 @@ func (q *Queue) text(ctx context.Context, im store.Image) string {
 	}
 	txt, err := q.ocr.Read(ctx, q.st.ImagePath(im.Code, im.Ext))
 	if err != nil {
-		if ctx.Err() != nil {
+		if ctx.Err() != nil { // shutting down: leave it pending for the next start
 			return "pending"
 		}
 		q.log.Warn("queue: ocr failed", "code", im.Code)

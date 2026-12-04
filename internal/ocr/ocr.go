@@ -20,8 +20,9 @@ const MaxText = 64 << 10
 
 // Reader runs tesseract.
 type Reader struct {
-	Program string // path or name of tesseract; "" disables OCR
-	Langs   string // e.g. "eng+ind"
+	Program string        // path or name of tesseract; "" disables OCR
+	Langs   string        // e.g. "eng+ind"
+	Timeout time.Duration // per image; 0 means the package Timeout
 }
 
 // ErrDisabled means no OCR program is configured.
@@ -32,7 +33,11 @@ func (r Reader) Read(ctx context.Context, path string) (string, error) {
 	if r.Program == "" {
 		return "", ErrDisabled
 	}
-	ctx, cancel := context.WithTimeout(ctx, Timeout)
+	limit := r.Timeout
+	if limit <= 0 {
+		limit = Timeout
+	}
+	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	langs := r.Langs
 	if langs == "" {
@@ -43,6 +48,7 @@ func (r Reader) Read(ctx context.Context, path string) (string, error) {
 	cmd.Stdout = &capped{b: &out, max: MaxText * 2}
 	cmd.Stderr = nil
 	cmd.Env = []string{"OMP_THREAD_LIMIT=1"} // one core per image
+	cmd.WaitDelay = time.Second
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
 			return "", ctx.Err()

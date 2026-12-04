@@ -136,7 +136,10 @@ func (r *statusRecorder) Flush() {
 func (s *Server) Public() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", health)
-	mux.Handle("/mcp", s.mcp())
+	m := s.mcp()
+	for _, method := range []string{"GET", "POST", "DELETE", "OPTIONS"} {
+		mux.Handle(method+" /mcp", m)
+	}
 	mux.HandleFunc("POST /u/{secret}", s.upload)
 	mux.HandleFunc("GET /{$}", s.publicHome)
 	mux.HandleFunc("GET /rupa/", s.rupa)
@@ -269,6 +272,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			s.App.St.ReleaseSlot(r.Context(), se.ID)
 			res.Error = errCode(err)
+			s.App.Log.Info("upload refused", "session", se.ID, "reason", err)
 			var mbe *http.MaxBytesError
 			if errors.As(err, &mbe) {
 				res.Error = "too_large"
