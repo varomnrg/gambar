@@ -1,0 +1,30 @@
+{{define "settings.html"}}{{template "head" .}}{{$d := .Data}}
+<div class="rupa-head"><div><h1>Settings</h1><p>How much space gambar uses, and how it is set up.</p></div></div>
+<div class="rupa-stats">
+  <div class="rupa-stat rupa-stat-1"><span>Images</span><strong>{{$d.Usage.Count}}</strong></div>
+  <div class="rupa-stat rupa-stat-3"><span>In the Trash</span><strong>{{$d.Usage.Trashed}}</strong></div>
+  <div class="rupa-stat rupa-stat-2"><span>Disk used</span><strong>{{bytes $d.Total}}</strong></div>
+  <div class="rupa-stat rupa-stat-4"><span>Size limit</span><strong>{{bytes $d.MaxBytes}}</strong></div>
+</div>
+<div class="g-detail">
+  <div class="rupa-card">
+    <h2>Disk use</h2>
+    <table class="g-kv">
+      <tr><th>Images</th><td>{{bytes $d.Usage.Images}}</td></tr>
+      <tr><th>Thumbnails</th><td>{{bytes $d.Usage.Thumbs}}</td></tr>
+      <tr><th>Private details</th><td>{{bytes $d.Usage.Meta}}</td></tr>
+      <tr><th>Database</th><td>{{bytes $d.Usage.Database}}</td></tr>
+    </table>
+    <p class="rupa-muted g-small g-mt-sm">Nothing is deleted on its own. To free space, empty the Trash or delete expired images on the Trash page.</p>
+  </div>
+  <div class="rupa-card">
+    <h2>Setup</h2>
+    <table class="g-kv">
+      <tr><th>Public links</th><td class="rupa-mono">{{$d.PublicBase}}</td></tr>
+      <tr><th>Link code</th><td>{{$d.CodeLetters}} letters + 4 digits</td></tr>
+      <tr><th>Text reading</th><td>{{if $d.OCR}}On{{else}}Off{{end}}</td></tr>
+      <tr><th>Version</th><td>gambar {{$.Version}} · rupa {{$d.Rupa}}</td></tr>
+    </table>
+  </div>
+</div>
+{{template "foot" .}}{{end}}

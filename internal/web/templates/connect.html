@@ -1,0 +1,78 @@
+{{define "connect.html"}}{{template "head" .}}{{$d := .Data}}
+<div class="rupa-head"><div><h1>Connect</h1><p>Give each agent its own token, so you can see what it uploaded and revoke it alone.</p></div></div>
+
+{{if $d.NewToken}}
+<div class="rupa-card g-new-token">
+  <h2>Token for “{{$d.NewName}}”</h2>
+  <p class="rupa-muted g-small">Copy it now. It is shown only once.</p>
+  <div class="rupa-copy"><code>{{$d.NewToken}}</code><button class="rupa-btn rupa-btn-sm" type="button" data-copy="{{$d.NewToken}}"><span class="rupa-icon rupa-icon-copy" aria-hidden="true"></span>Copy</button></div>
+</div>
+{{end}}
+
+<div class="g-detail">
+  <div>
+    <div class="rupa-section-head"><h2>Agent tokens</h2><span class="rupa-count">{{len $d.Tokens}}</span></div>
+    {{if $d.Tokens}}
+    <ul class="rupa-list">
+      {{range $d.Tokens}}
+      <li>
+        <span class="rupa-icon rupa-icon-key-round" aria-hidden="true"></span>
+        <span><b>{{.Name}}</b><div class="rupa-muted g-small">{{if .Revoked}}revoked{{else if .LastUsedAt.IsZero}}never used{{else}}used {{ago .LastUsedAt}}{{end}} · created {{date .CreatedAt}}</div></span>
+        <span class="rupa-bar-spacer"></span>
+        {{if not .Revoked}}<form method="post" action="/tokens/{{.ID}}/revoke" data-confirm="Revoke “{{.Name}}”? Agents using it stop working at once."><button class="rupa-btn rupa-btn-sm rupa-btn-danger" type="submit">Revoke</button></form>{{else}}<span class="rupa-badge">Revoked</span>{{end}}
+      </li>
+      {{end}}
+    </ul>
+    {{else}}<div class="rupa-empty"><strong>No tokens yet</strong>Create one for each agent or computer.</div>{{end}}
+    <form class="rupa-card g-mt" method="post" action="/tokens">
+      <div class="rupa-field"><label for="tname">New token name</label><input class="rupa-input" id="tname" name="name" placeholder="Claude on Mac" required maxlength="80"><span class="rupa-hint">Name the agent and the computer.</span></div>
+      <button class="rupa-btn rupa-btn-primary" type="submit"><span class="rupa-icon rupa-icon-plus" aria-hidden="true"></span>Create token</button>
+    </form>
+  </div>
+
+  <div>
+    <div class="rupa-section-head"><h2>Addresses</h2></div>
+    <div class="rupa-field"><label>From anywhere</label><div class="rupa-copy"><code>{{$d.PublicMCP}}</code><button class="rupa-btn rupa-btn-sm" type="button" data-copy="{{$d.PublicMCP}}">Copy</button></div></div>
+    <div class="rupa-field"><label>On your home network</label><div class="rupa-copy"><code>{{$d.PrivateMCP}}</code><button class="rupa-btn rupa-btn-sm" type="button" data-copy="{{$d.PrivateMCP}}">Copy</button></div></div>
+
+    <div class="rupa-section-head"><h2>Set up an agent</h2></div>
+    <details class="rupa-card" open>
+      <summary><b>Claude Code</b> (terminal)</summary>
+      <p class="g-small g-mt-sm">Run once, replacing TOKEN:</p>
+      <pre class="rupa-code">claude mcp add --transport http gambar {{$d.PublicMCP}} \
+  --header "Authorization: Bearer TOKEN"</pre>
+    </details>
+    <details class="rupa-card g-mt-sm">
+      <summary><b>Claude Desktop</b> (Mac or Windows)</summary>
+      <ol class="g-small g-steps">
+        <li>Claude's own connectors can't send a token, so use the small <code>mcp-remote</code> bridge. It needs Node.js 18 or newer.</li>
+        <li>Open Settings → Developer → Edit Config, and add this inside <code>"mcpServers"</code>, replacing TOKEN:</li>
+      </ol>
+      <pre class="rupa-code">"gambar": {
+  "command": "npx",
+  "args": ["-y", "mcp-remote", "{{$d.PublicMCP}}",
+           "--header", "Authorization: Bearer TOKEN"]
+}</pre>
+      <ol class="g-small g-steps" start="3"><li>Quit Claude Desktop completely and open it again. gambar appears under the tools button.</li></ol>
+    </details>
+    <details class="rupa-card g-mt-sm">
+      <summary><b>Other MCP apps</b> (Cursor, Codex and others)</summary>
+      <p class="g-small g-mt-sm">Add a remote MCP server with streamable HTTP:</p>
+      <pre class="rupa-code">{
+  "mcpServers": {
+    "gambar": {
+      "url": "{{$d.PublicMCP}}",
+      "headers": { "Authorization": "Bearer TOKEN" }
+    }
+  }
+}</pre>
+    </details>
+    <details class="rupa-card g-mt-sm">
+      <summary><b>Uploading many files</b></summary>
+      <p class="g-small g-mt-sm">Agents learn this from gambar itself. They call <code>create_upload_session</code> once, then send the files with curl, several per request or in parallel:</p>
+      <pre class="rupa-code">curl -sS -F file=@a.png -F file=@b.png UPLOAD_URL</pre>
+      <p class="g-small">For test runs they set <code>temporary</code>, and can delete those uploads afterwards.</p>
+    </details>
+  </div>
+</div>
+{{template "foot" .}}{{end}}

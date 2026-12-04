@@ -1,0 +1,107 @@
+{{define "images.html"}}{{template "head" .}}{{$d := .Data}}
+<div class="rupa-head">
+  <div><h1>{{$d.Heading}}</h1><p>{{if $d.Sub}}{{$d.Sub}} · {{end}}{{$d.Total}} {{if eq $d.Total 1}}image{{else}}images{{end}}{{with $d.Filter.Query}} matching “{{.}}”{{end}}</p></div>
+  <div class="rupa-bar-spacer"></div>
+  {{if $d.SmartID}}<a class="rupa-btn rupa-btn-sm" href="/albums/smart/{{$d.SmartID}}/edit"><span class="rupa-icon rupa-icon-settings" aria-hidden="true"></span>Edit rule</a>{{end}}
+  {{if $d.AlbumID}}<form class="g-inline" method="post" action="/albums/{{$d.AlbumID}}/rename"><input class="rupa-input g-w-name" name="name" value="{{$d.Heading}}" aria-label="Album name"><button class="rupa-btn rupa-btn-sm" type="submit">Rename</button></form>{{end}}
+</div>
+
+<form class="g-filters" method="get" action="/images">
+  {{with $d.Filter.Query}}<input type="hidden" name="q" value="{{.}}">{{end}}
+  {{if $d.AlbumID}}<input type="hidden" name="album" value="{{$d.AlbumID}}">{{end}}
+  {{if $d.SmartID}}<input type="hidden" name="smart" value="{{$d.SmartID}}">{{end}}
+  {{if $d.Filter.Starred}}<input type="hidden" name="starred" value="1">{{end}}
+  <select class="rupa-select g-w-filter" name="show" aria-label="Visibility" data-autosubmit>
+    <option value="">All</option>
+    <option value="public"{{if eq $d.Filter.Visibility "public"}} selected{{end}}>Public</option>
+    <option value="private"{{if eq $d.Filter.Visibility "private"}} selected{{end}}>Private</option>
+    <option value="expiring"{{if eq $d.Filter.Visibility "expiring"}} selected{{end}}>Expiring</option>
+    <option value="expired"{{if eq $d.Filter.Visibility "expired"}} selected{{end}}>Expired</option>
+  </select>
+  <select class="rupa-select g-w-filter" name="tag" aria-label="Tag" data-autosubmit>
+    <option value="">Any tag</option>
+    {{range $d.Tags}}<option value="{{.}}"{{if eq $d.Filter.Tag .}} selected{{end}}>{{.}}</option>{{end}}
+  </select>
+  <select class="rupa-select g-w-filter" name="uploader" aria-label="Uploaded by" data-autosubmit>
+    <option value="">Anyone</option>
+    <option value="me"{{if eq $d.Filter.Uploader "me"}} selected{{end}}>Me</option>
+    {{range $d.Uploaders}}<option value="{{.}}"{{if eq $d.Filter.Uploader .}} selected{{end}}>{{.}}</option>{{end}}
+  </select>
+  <select class="rupa-select g-w-filter" name="type" aria-label="Type" data-autosubmit>
+    <option value="">Any type</option>
+    <option value="png"{{if eq $d.Filter.Type "png"}} selected{{end}}>PNG</option>
+    <option value="jpg"{{if eq $d.Filter.Type "jpg"}} selected{{end}}>JPEG</option>
+    <option value="webp"{{if eq $d.Filter.Type "webp"}} selected{{end}}>WebP</option>
+    <option value="gif"{{if eq $d.Filter.Type "gif"}} selected{{end}}>GIF</option>
+    <option value="avif"{{if eq $d.Filter.Type "avif"}} selected{{end}}>AVIF</option>
+  </select>
+  <noscript><button class="rupa-btn rupa-btn-sm" type="submit">Filter</button></noscript>
+  <div class="rupa-bar-spacer"></div>
+  <div class="rupa-seg" role="group" aria-label="Layout">
+    <button type="submit" name="view" value="grid" aria-pressed="{{eq $d.View "grid"}}">Grid</button>
+    <button type="submit" name="view" value="list" aria-pressed="{{eq $d.View "list"}}">List</button>
+  </div>
+</form>
+
+{{if not $d.Images}}
+<div class="rupa-empty"><span class="rupa-icon rupa-icon-lg rupa-icon-inbox" aria-hidden="true"></span><strong>Nothing here yet</strong>Drop or paste an image anywhere on this page, or let an agent upload one.</div>
+{{else}}
+<form method="post" action="/bulk" id="bulk">
+  {{if $d.AlbumID}}<input type="hidden" name="current_album" value="{{$d.AlbumID}}">{{end}}
+  <div class="g-bulk" data-bulkbar hidden>
+    <span class="g-bulk-count"><b data-selcount>0</b> selected</span>
+    <button class="rupa-btn rupa-btn-sm" name="action" value="public" type="submit">Make public</button>
+    <button class="rupa-btn rupa-btn-sm" name="action" value="private" type="submit">Make private</button>
+    <button class="rupa-btn rupa-btn-sm" name="action" value="star" type="submit">Star</button>
+    <span class="g-inline">
+      <select class="rupa-select g-w-filter" name="expires" aria-label="Expiry"><option value="never">Never expires</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select>
+      <button class="rupa-btn rupa-btn-sm" name="action" value="expire" type="submit">Set expiry</button>
+    </span>
+    <span class="g-inline">
+      <select class="rupa-select g-w-filter" name="album" aria-label="Album"><option value="0">No album</option>{{range $d.Albums}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select>
+      <button class="rupa-btn rupa-btn-sm" name="action" value="album" type="submit">Move</button>
+    </span>
+    <span class="g-inline">
+      <input class="rupa-input g-w-tag" name="tag" placeholder="tag" aria-label="Tag">
+      <button class="rupa-btn rupa-btn-sm" name="action" value="tag" type="submit">Add tag</button>
+    </span>
+    <button class="rupa-btn rupa-btn-sm rupa-btn-danger" name="action" value="trash" type="submit"><span class="rupa-icon rupa-icon-trash-2" aria-hidden="true"></span>Move to Trash</button>
+  </div>
+
+  {{if eq $d.View "grid"}}
+  <div class="g-grid">
+    {{range $d.Images}}
+    <div class="g-tile">
+      <label class="g-pick"><input class="rupa-check" type="checkbox" name="code" value="{{.Code}}" aria-label="Select {{.Code}}"></label>
+      <a class="g-thumb" href="/images/{{.Code}}"><img src="/thumb/{{.Code}}.jpg" alt="{{.Title}}" loading="lazy"></a>
+      <div class="g-tile-body">
+        <a class="g-title" href="/images/{{.Code}}">{{if .Title}}{{.Title}}{{else}}<span class="rupa-mono">{{.Code}}</span>{{end}}</a>
+        <div class="g-meta">{{template "badge" (status . $d.Now)}}{{if .Starred}}<span class="rupa-icon rupa-icon-sm rupa-icon-star g-star" aria-label="Starred"></span>{{end}}<span class="rupa-muted">{{bytes .Bytes}} · {{ago .CreatedAt}}</span></div>
+      </div>
+    </div>
+    {{end}}
+  </div>
+  {{else}}
+  <div class="rupa-table-wrap">
+    <table class="rupa-table">
+      <thead><tr><th class="g-col-pick"><span class="g-sr">Select</span></th><th>Image</th><th>Status</th><th class="g-hide-sm">Album</th><th class="g-hide-sm">Size</th><th class="g-hide-sm">Views</th><th>Uploaded</th></tr></thead>
+      <tbody>
+      {{range $d.Images}}
+      <tr>
+        <td><input class="rupa-check" type="checkbox" name="code" value="{{.Code}}" aria-label="Select {{.Code}}"></td>
+        <td><a class="g-rowlink" href="/images/{{.Code}}"><img class="g-mini" src="/thumb/{{.Code}}.jpg" alt="" loading="lazy"><span>{{if .Title}}{{.Title}}{{else}}<span class="rupa-mono">{{.Code}}</span>{{end}}</span></a></td>
+        <td>{{template "badge" (status . $d.Now)}}</td>
+        <td class="g-hide-sm">{{.AlbumName}}</td>
+        <td class="g-hide-sm">{{bytes .Bytes}}</td>
+        <td class="g-hide-sm">{{index $d.Views .Code}}</td>
+        <td>{{ago .CreatedAt}}{{if .Uploader}}<div class="rupa-muted g-small">{{.Uploader}}</div>{{end}}</td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{end}}
+</form>
+<div class="g-pager">{{with $d.Prev}}<a class="rupa-btn rupa-btn-sm" href="{{.}}">Newer</a>{{end}}{{with $d.Next}}<a class="rupa-btn rupa-btn-sm" href="{{.}}">Older</a>{{end}}</div>
+{{end}}
+{{template "foot" .}}{{end}}

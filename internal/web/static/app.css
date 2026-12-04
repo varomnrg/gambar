@@ -1,0 +1,64 @@
+/* gambar's page layout on top of rupa. Every value is a rupa token. */
+.g-flash { margin-bottom: var(--rupa-s4); padding: var(--rupa-s3) var(--rupa-s4); border-radius: var(--rupa-r); font-size: var(--rupa-text-sm); }
+.g-ok { background: var(--rupa-block-2); color: var(--rupa-block-2-ink); }
+.g-err { background: var(--rupa-block-1); color: var(--rupa-block-1-ink); }
+.g-mt { margin-top: var(--rupa-s4); }
+.g-mt-sm { margin-top: var(--rupa-s2); }
+.g-small { font-size: var(--rupa-text-sm); }
+.g-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.g-inline { display: inline-flex; align-items: center; gap: var(--rupa-s2); }
+.g-actions { display: flex; flex-wrap: wrap; gap: var(--rupa-s2); align-items: center; }
+.g-w-filter { width: auto; min-width: 120px; height: var(--rupa-control-sm); font-size: var(--rupa-text-sm); }
+.g-w-name { width: 200px; height: var(--rupa-control-sm); }
+.g-w-tag { width: 110px; height: var(--rupa-control-sm); }
+.g-h1-sm.g-h1-sm { font-size: 28px; overflow-wrap: anywhere; }
+.g-filters { display: flex; flex-wrap: wrap; gap: var(--rupa-s2); align-items: center; margin-bottom: var(--rupa-s4); }
+.g-bulk { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: var(--rupa-s2); align-items: center; margin-bottom: var(--rupa-s3); padding: var(--rupa-s2) var(--rupa-s3); border: 1px solid var(--rupa-line-2); border-radius: var(--rupa-r-lg); background: var(--rupa-canvas); box-shadow: var(--rupa-shadow); }
+.g-bulk-count { margin-right: var(--rupa-s2); font-size: var(--rupa-text-sm); }
+
+.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--rupa-s4); }
+.g-tile, .g-album { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.g-thumb { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--rupa-line); border-radius: var(--rupa-r-lg); background: var(--rupa-surface-1); color: var(--rupa-ink-4); }
+.g-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.g-pick { position: absolute; top: var(--rupa-s2); left: var(--rupa-s2); z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--rupa-r-sm); background: var(--rupa-canvas); box-shadow: var(--rupa-shadow); }
+.g-tile-body { padding: var(--rupa-s2) 2px 0; min-width: 0; }
+.g-title { display: block; overflow: hidden; color: var(--rupa-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.rupa-app a.g-title, .rupa-app a.g-rowlink { color: var(--rupa-ink); }
+.g-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--rupa-text-xs); }
+.g-star { color: var(--rupa-accent); }
+.g-rowlink { display: flex; align-items: center; gap: var(--rupa-s3); min-width: 0; }
+.g-mini { flex: none; width: 44px; height: 33px; border-radius: var(--rupa-r-sm); object-fit: cover; background: var(--rupa-surface-1); }
+.g-col-pick { width: 36px; }
+.g-pager { display: flex; justify-content: center; gap: var(--rupa-s2); margin-top: var(--rupa-s5); }
+
+.g-albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--rupa-s4); margin-bottom: var(--rupa-s6); }
+.g-album .g-meta { justify-content: space-between; }
+.g-album-new { justify-content: center; gap: var(--rupa-s2); padding: var(--rupa-s4); border: 1px dashed var(--rupa-line-2); border-radius: var(--rupa-r-lg); }
+.g-rule { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+.g-detail { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--rupa-s5); align-items: start; }
+.g-preview { display: grid; place-items: center; min-height: 240px; padding: var(--rupa-s3); border: 1px solid var(--rupa-line); border-radius: var(--rupa-r-xl); background: var(--rupa-surface-1); }
+.g-preview img { max-width: 100%; max-height: 70vh; border-radius: var(--rupa-r); }
+.g-kv { width: 100%; border-collapse: collapse; font-size: var(--rupa-text-sm); }
+.g-kv th { width: 34%; padding: 6px 0; color: var(--rupa-ink-3); font-weight: 500; text-align: left; vertical-align: top; }
+.g-kv td { padding: 6px 0; overflow-wrap: anywhere; }
+.g-ocr { max-height: 240px; overflow: auto; margin-top: var(--rupa-s2) !important; color: var(--rupa-ink-2); font-size: var(--rupa-text-sm); white-space: pre-wrap; }
+.g-stats-2 { grid-template-columns: 1fr 1fr; margin-bottom: var(--rupa-s3); }
+.g-new-token { margin-bottom: var(--rupa-s5); border-color: var(--rupa-accent); }
+.g-steps, .g-help { margin: var(--rupa-s2) 0; padding-left: 1.2em; color: var(--rupa-ink-2); line-height: 1.7; }
+.g-narrow { max-width: 720px; }
+.g-rules { display: grid; gap: var(--rupa-s2); }
+.g-rule-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: var(--rupa-s2); }
+.rupa-card summary { cursor: pointer; }
+.g-home-mark { font-size: 26px; }
+
+.g-drop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in oklab, var(--rupa-canvas) 80%, transparent); }
+.g-drop > div { display: flex; align-items: center; gap: var(--rupa-s3); padding: var(--rupa-s6) var(--rupa-s7); border: 2px dashed var(--rupa-accent); border-radius: var(--rupa-r-xl); background: var(--rupa-canvas); color: var(--rupa-ink); font-size: 18px; font-weight: 600; }
+
+@media (max-width: 860px) {
+  .g-detail { grid-template-columns: minmax(0, 1fr); }
+  .g-hide-sm { display: none; }
+  .g-grid, .g-albums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rupa-s3); }
+  .g-rule-row { grid-template-columns: 1fr 1fr; }
+  .g-rule-row input { grid-column: 1 / -1; }
+}

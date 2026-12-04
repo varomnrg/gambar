@@ -1,0 +1,49 @@
+{{define "trash.html"}}{{template "head" .}}{{$d := .Data}}
+<div class="rupa-head">
+  <div><h1>Trash</h1><p>{{$d.Total}} {{if eq $d.Total 1}}image{{else}}images{{end}}. Links stop working while an image is here. Nothing is deleted until you choose to.</p></div>
+  <div class="rupa-bar-spacer"></div>
+  {{if $d.Total}}<form method="post" action="/trash/empty" data-confirm="Delete every image in the Trash permanently? This cannot be undone."><button class="rupa-btn rupa-btn-danger" type="submit"><span class="rupa-icon rupa-icon-trash-2" aria-hidden="true"></span>Empty Trash</button></form>{{end}}
+</div>
+
+{{if not $d.Images}}
+<div class="rupa-empty"><span class="rupa-icon rupa-icon-lg rupa-icon-trash-2" aria-hidden="true"></span><strong>The Trash is empty</strong>Images you or your agents move to the Trash wait here.</div>
+{{else}}
+<form method="post" action="/bulk">
+  <div class="g-bulk" data-bulkbar hidden>
+    <span class="g-bulk-count"><b data-selcount>0</b> selected</span>
+    <button class="rupa-btn rupa-btn-sm" name="action" value="restore" type="submit">Restore</button>
+    <button class="rupa-btn rupa-btn-sm rupa-btn-danger" name="action" value="delete" type="submit" data-confirm="Delete the selected images permanently? This cannot be undone.">Delete permanently</button>
+  </div>
+  <div class="rupa-table-wrap">
+    <table class="rupa-table">
+      <thead><tr><th class="g-col-pick"><span class="g-sr">Select</span></th><th>Image</th><th>Moved</th><th class="g-hide-sm">By</th><th class="g-hide-sm">Size</th></tr></thead>
+      <tbody>
+      {{range $d.Images}}
+      <tr>
+        <td><input class="rupa-check" type="checkbox" name="code" value="{{.Code}}" aria-label="Select {{.Code}}"></td>
+        <td><a class="g-rowlink" href="/images/{{.Code}}"><img class="g-mini" src="/thumb/{{.Code}}.jpg" alt="" loading="lazy"><span>{{if .Title}}{{.Title}}{{else}}<span class="rupa-mono">{{.Code}}</span>{{end}}</span></a></td>
+        <td>{{ago .TrashedAt}}</td>
+        <td class="g-hide-sm">{{if .Uploader}}{{.Uploader}}{{else}}you{{end}}{{if .Temporary}} <span class="rupa-badge rupa-badge-4">temporary</span>{{end}}</td>
+        <td class="g-hide-sm">{{bytes .Bytes}}</td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</form>
+<div class="g-pager">{{with $d.Prev}}<a class="rupa-btn rupa-btn-sm" href="{{.}}">Newer</a>{{end}}{{with $d.Next}}<a class="rupa-btn rupa-btn-sm" href="{{.}}">Older</a>{{end}}</div>
+{{end}}
+
+<div class="rupa-card g-mt">
+  <h2>Clean up in bulk</h2>
+  <p class="rupa-muted g-small">These delete permanently, including images not in the Trash.</p>
+  <div class="g-actions g-mt-sm">
+    <form method="post" action="/bulk" data-confirm="Delete every expired image permanently? This cannot be undone."><input type="hidden" name="action" value="delete_expired"><button class="rupa-btn rupa-btn-sm rupa-btn-danger" type="submit">Delete all expired images</button></form>
+    <form class="g-inline" method="post" action="/bulk" data-confirm="Delete every image in this album permanently? This cannot be undone.">
+      <input type="hidden" name="action" value="delete_album">
+      <select class="rupa-select g-w-filter" name="album" aria-label="Album"><option value="0">Choose an album</option>{{range $d.Albums}}<option value="{{.ID}}">{{.Name}} ({{.Count}})</option>{{end}}</select>
+      <button class="rupa-btn rupa-btn-sm rupa-btn-danger" type="submit">Delete the album's images</button>
+    </form>
+  </div>
+</div>
+{{template "foot" .}}{{end}}

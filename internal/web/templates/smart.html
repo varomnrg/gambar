@@ -1,0 +1,39 @@
+{{define "smart.html"}}{{template "head" .}}{{$d := .Data}}
+<div class="rupa-head"><div><h1>{{if $d.ID}}Edit smart album{{else}}New smart album{{end}}</h1><p>Every condition must hold. Empty rows are ignored.</p></div></div>
+<form class="rupa-card g-narrow" method="post" action="/albums/smart">
+  <input type="hidden" name="id" value="{{$d.ID}}">
+  <div class="rupa-field"><label for="name">Name</label><input class="rupa-input" id="name" name="name" value="{{$d.Name}}" required maxlength="80"></div>
+  <div class="g-rules">
+    {{range $d.Conds}}{{$c := .}}
+    <div class="g-rule-row">
+      <select class="rupa-select" name="field" aria-label="Field"><option value="">—</option>{{range fields}}<option value="{{.}}"{{if eq . $c.Field}} selected{{end}}>{{.}}</option>{{end}}</select>
+      <select class="rupa-select" name="op" aria-label="Operator">
+        <option value="is"{{if eq $c.Op "is"}} selected{{end}}>is</option>
+        <option value="is_not"{{if eq $c.Op "is_not"}} selected{{end}}>is not</option>
+        <option value="contains"{{if eq $c.Op "contains"}} selected{{end}}>contains</option>
+        <option value="within_days"{{if eq $c.Op "within_days"}} selected{{end}}>within days</option>
+        <option value="before"{{if eq $c.Op "before"}} selected{{end}}>before</option>
+        <option value="after"{{if eq $c.Op "after"}} selected{{end}}>after</option>
+        <option value="gt"{{if eq $c.Op "gt"}} selected{{end}}>more than</option>
+        <option value="lt"{{if eq $c.Op "lt"}} selected{{end}}>less than</option>
+      </select>
+      <input class="rupa-input" name="value" value="{{$c.Value}}" aria-label="Value">
+    </div>
+    {{end}}
+  </div>
+  <details class="g-mt-sm"><summary>Which fields take what</summary>
+    <ul class="g-help">
+      <li><b>tag</b> is / is not: a tag</li>
+      <li><b>uploaded</b>, <b>taken</b> within days: a number; before / after: YYYY-MM-DD</li>
+      <li><b>uploader</b> is / is not: an agent token name, <code>me</code> or <code>agent</code></li>
+      <li><b>public</b>, <b>starred</b>, <b>has_gps</b> is: true or false</li>
+      <li><b>expires</b> is: never or expired; within days: a number</li>
+      <li><b>type</b> is / is not: png, jpg, webp, gif, avif</li>
+      <li><b>size</b> more / less than: megabytes</li>
+      <li><b>album</b> is / is not: an album name, or none</li>
+      <li><b>camera</b> is / contains: for example iPhone</li>
+    </ul>
+  </details>
+  <div class="g-actions g-mt"><button class="rupa-btn rupa-btn-primary" type="submit">Save</button><a class="rupa-btn rupa-btn-ghost" href="/albums">Cancel</a></div>
+</form>
+{{template "foot" .}}{{end}}

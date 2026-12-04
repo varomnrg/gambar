@@ -1,0 +1,43 @@
+{{define "albums.html"}}{{template "head" .}}{{$d := .Data}}
+<div class="rupa-head">
+  <div><h1>Albums</h1><p>Folder albums hold images you put there. Smart albums show every image that matches a rule.</p></div>
+</div>
+
+<div class="rupa-section-head"><h2>Folder albums</h2><span class="rupa-count">{{len $d.Albums}}</span></div>
+<div class="g-albums">
+  {{range $d.Albums}}
+  <div class="g-album">
+    <a class="g-thumb" href="/images?album={{.ID}}">{{if .Cover}}<img src="/thumb/{{.Cover}}.jpg" alt="" loading="lazy">{{else}}<span class="rupa-icon rupa-icon-lg rupa-icon-inbox" aria-hidden="true"></span>{{end}}</a>
+    <div class="g-tile-body">
+      <a class="g-title" href="/images?album={{.ID}}">{{.Name}}</a>
+      <div class="g-meta"><span class="rupa-muted">{{.Count}} {{if eq .Count 1}}image{{else}}images{{end}}</span>
+        <form method="post" action="/albums/{{.ID}}/delete" data-confirm="Delete the album “{{.Name}}”? Its images are kept."><button class="rupa-btn rupa-btn-ghost rupa-btn-sm" type="submit" aria-label="Delete album {{.Name}}"><span class="rupa-icon rupa-icon-x" aria-hidden="true"></span></button></form>
+      </div>
+    </div>
+  </div>
+  {{end}}
+  <form class="g-album g-album-new" method="post" action="/albums">
+    <label for="new-album" class="g-small rupa-muted">New album</label>
+    <input class="rupa-input" id="new-album" name="name" placeholder="Name" required maxlength="80">
+    <button class="rupa-btn rupa-btn-sm" type="submit"><span class="rupa-icon rupa-icon-plus" aria-hidden="true"></span>Create</button>
+  </form>
+</div>
+
+<div class="rupa-section-head"><h2>Smart albums</h2><span class="rupa-count">{{len $d.Smart}}</span><div class="rupa-bar-spacer"></div><a class="rupa-btn rupa-btn-sm" href="/albums/smart/new"><span class="rupa-icon rupa-icon-plus" aria-hidden="true"></span>New smart album</a></div>
+{{if $d.Smart}}
+<ul class="rupa-list">
+  {{range $d.Smart}}
+  <li>
+    <span class="rupa-icon rupa-icon-search" aria-hidden="true"></span>
+    <a href="/images?smart={{.ID}}"><b>{{.Name}}</b></a>
+    <span class="rupa-muted g-small g-rule">{{range $i, $c := .Rule.All}}{{if $i}} and {{end}}{{$c.Field}} {{$c.Op}} {{$c.Value}}{{end}}</span>
+    <span class="rupa-bar-spacer"></span>
+    <a class="rupa-btn rupa-btn-ghost rupa-btn-sm" href="/albums/smart/{{.ID}}/edit">Edit</a>
+    <form method="post" action="/albums/smart/{{.ID}}/delete" data-confirm="Delete the smart album “{{.Name}}”? No images change."><button class="rupa-btn rupa-btn-ghost rupa-btn-sm" type="submit" aria-label="Delete {{.Name}}"><span class="rupa-icon rupa-icon-x" aria-hidden="true"></span></button></form>
+  </li>
+  {{end}}
+</ul>
+{{else}}
+<div class="rupa-empty"><span class="rupa-icon rupa-icon-lg rupa-icon-search" aria-hidden="true"></span><strong>No smart albums</strong>For example “Public photos with a location” or “This week's screenshots”.</div>
+{{end}}
+{{template "foot" .}}{{end}}

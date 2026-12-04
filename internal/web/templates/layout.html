@@ -1,0 +1,56 @@
+{{define "head"}}<!doctype html>
+<html lang="en" data-rupa-theme-key="gambar.theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{.Title}} · gambar</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{rupa}}rupa.css">
+<link rel="stylesheet" href="/static/app.css">
+<script src="{{rupa}}theme.js"></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body class="rupa-app">
+<div class="rupa-shell">
+  <aside class="rupa-side" id="side">
+    <div class="rupa-side-brand"><a class="rupa-wordmark" href="/images"><span class="rupa-mark rupa-mark-24">{{mark}}</span>gambar<span class="rupa-wordmark-stop">.</span></a></div>
+    <a class="rupa-nav" href="/images"{{if eq .Nav "images"}} aria-current="page"{{end}}><span class="rupa-icon rupa-icon-files" aria-hidden="true"></span>Images<span class="rupa-count">{{.Counts.Images}}</span></a>
+    <a class="rupa-nav" href="/images?starred=1"{{if eq .Nav "starred"}} aria-current="page"{{end}}><span class="rupa-icon rupa-icon-star" aria-hidden="true"></span>Starred</a>
+    <a class="rupa-nav" href="/albums"{{if eq .Nav "albums"}} aria-current="page"{{end}}><span class="rupa-icon rupa-icon-inbox" aria-hidden="true"></span>Albums</a>
+    <a class="rupa-nav" href="/trash"{{if eq .Nav "trash"}} aria-current="page"{{end}}><span class="rupa-icon rupa-icon-trash-2" aria-hidden="true"></span>Trash{{if .Counts.Trash}}<span class="rupa-count">{{.Counts.Trash}}</span>{{end}}</a>
+    <div class="rupa-side-section">Agents</div>
+    <a class="rupa-nav" href="/connect"{{if eq .Nav "connect"}} aria-current="page"{{end}}><span class="rupa-icon rupa-icon-plug" aria-hidden="true"></span>Connect</a>
+    <a class="rupa-nav" href="/settings"{{if eq .Nav "settings"}} aria-current="page"{{end}}><span class="rupa-icon rupa-icon-settings" aria-hidden="true"></span>Settings</a>
+    <div class="rupa-side-foot">
+      <div class="rupa-seg" data-rupa-theme-switch hidden>
+        <button type="button" data-theme-choice="system">Auto</button>
+        <button type="button" data-theme-choice="light">Light</button>
+        <button type="button" data-theme-choice="dark">Dark</button>
+      </div>
+    </div>
+  </aside>
+  <main class="rupa-main">
+    <div class="rupa-bar">
+      <button class="rupa-btn rupa-btn-ghost rupa-btn-sm rupa-menu-button" type="button" data-menu aria-label="Menu"><span class="rupa-icon rupa-icon-ellipsis" aria-hidden="true"></span></button>
+      <form class="rupa-bar-search" action="/images" method="get" role="search"><span class="rupa-icon rupa-icon-search" aria-hidden="true"></span><input name="q" placeholder="Search titles, tags, text in images" aria-label="Search"></form>
+      <div class="rupa-bar-spacer"></div>
+      <label class="rupa-btn rupa-btn-accent" for="upload-input"><span class="rupa-icon rupa-icon-download" aria-hidden="true"></span><span class="g-hide-sm">Upload</span></label>
+      <input id="upload-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+    </div>
+    <div class="rupa-page">
+      {{if .Flash}}<div class="g-flash g-ok" role="status">{{.Flash}}</div>{{end}}
+      {{if .Error}}<div class="g-flash g-err" role="alert">{{.Error}}</div>{{end}}
+{{end}}
+
+{{define "foot"}}
+    </div>
+  </main>
+</div>
+<div class="g-drop" id="drop" hidden><div><span class="rupa-icon rupa-icon-lg rupa-icon-download" aria-hidden="true"></span>Drop images to upload</div></div>
+<div class="rupa-toast" id="toast" hidden><span class="rupa-icon rupa-icon-check" aria-hidden="true"></span><span id="toast-text"></span></div>
+</body>
+</html>
+{{end}}
+
+{{define "badge"}}{{if eq . "trashed"}}<span class="rupa-badge"><span class="rupa-icon rupa-icon-sm rupa-icon-trash-2" aria-hidden="true"></span>Trash</span>{{else if eq . "expired"}}<span class="rupa-badge rupa-badge-warning">Expired</span>{{else if eq . "public"}}<span class="rupa-badge rupa-badge-success">Public</span>{{else}}<span class="rupa-badge"><span class="rupa-icon rupa-icon-sm rupa-icon-lock" aria-hidden="true"></span>Private</span>{{end}}{{end}}
