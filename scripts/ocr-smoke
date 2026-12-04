@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Starts the image, uploads a generated picture of text through MCP, and waits until gambar has read
+# the text with the image's own tesseract and made it searchable.
+set -euo pipefail
+image=${1:?usage: scripts/ocr-smoke <image>}
+token=ocr-smoke-token-0123456789-0123456789
+work=$(mktemp -d)
+trap 'docker rm -f gambar-ocr-smoke >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
+
+# A PNG of the words, drawn by Go (scripts/textpng) so the runner needs no font or image tool.
+go run ./scripts/textpng > "$work/text.png"
+
+docker run -d --name gambar-ocr-smoke -p 127.0.0.1:18090:8080 -e GAMBAR_OPERATOR_TOKEN=$token -e GAMBAR_PRIVATE_BASE_URL=http://127.0.0.1:18090 "$image" serve >/dev/null
+for _ in $(seq 30); do curl -fsS http://127.0.0.1:18090/healthz >/dev/null 2>&1 && break; sleep 1; done
+
+mcp() {
+  curl -fsS http://127.0.0.1:18090/mcp -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$1\",\"arguments\":$2}}"
+}
+data=$(base64 -w0 "$work/text.png")
+code=$(mcp upload_image "{\"data\":\"$data\",\"filename\":\"text.png\"}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["structuredContent"]["code"])')
+for _ in $(seq 60); do
+  state=$(mcp get_image "{\"code\":\"$code\"}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["structuredContent"]["private"]["ocr_state"])')
+  [ "$state" != pending ] && break
+  sleep 1
+done
+found=$(mcp list_images '{"query":"refused"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["structuredContent"]["total"])')
+echo "ocr state: $state, search hits: $found"
+[ "$state" = done ] && [ "$found" = 1 ]

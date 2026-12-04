@@ -23,7 +23,8 @@
 .g-pick { position: absolute; top: var(--rupa-s2); left: var(--rupa-s2); z-index: 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--rupa-r-sm); background: var(--rupa-canvas); box-shadow: var(--rupa-shadow); }
 .g-tile-body { padding: var(--rupa-s2) 2px 0; min-width: 0; }
 .g-title { display: block; overflow: hidden; color: var(--rupa-ink); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.rupa-app a.g-title, .rupa-app a.g-rowlink { color: var(--rupa-ink); }
+.rupa-app a.g-title, .rupa-app a.g-rowlink { color: var(--rupa-ink); text-decoration: none; }
+.rupa-app a.g-title:hover, .rupa-app a.g-rowlink:hover span { text-decoration: underline; }
 .g-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--rupa-text-xs); }
 .g-star { color: var(--rupa-accent); }
 .g-rowlink { display: flex; align-items: center; gap: var(--rupa-s3); min-width: 0; }

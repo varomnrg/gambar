@@ -36,6 +36,7 @@ var funcs = template.FuncMap{
 	"mark":  func() template.HTML { return template.HTML(MarkSVG) },
 	"rupa":  func() string { return RupaPath },
 	"join":  strings.Join,
+	"words": func(s string) string { return strings.ReplaceAll(s, "_", " ") },
 	"query": func(v url.Values) template.URL { return template.URL(v.Encode()) },
 	"isodate": func(t time.Time) string {
 		if t.IsZero() {

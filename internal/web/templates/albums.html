@@ -30,7 +30,7 @@
   <li>
     <span class="rupa-icon rupa-icon-search" aria-hidden="true"></span>
     <a href="/images?smart={{.ID}}"><b>{{.Name}}</b></a>
-    <span class="rupa-muted g-small g-rule">{{range $i, $c := .Rule.All}}{{if $i}} and {{end}}{{$c.Field}} {{$c.Op}} {{$c.Value}}{{end}}</span>
+    <span class="rupa-muted g-small g-rule">{{range $i, $c := .Rule.All}}{{if $i}} and {{end}}{{words $c.Field}} {{words $c.Op}} {{$c.Value}}{{end}}</span>
     <span class="rupa-bar-spacer"></span>
     <a class="rupa-btn rupa-btn-ghost rupa-btn-sm" href="/albums/smart/{{.ID}}/edit">Edit</a>
     <form method="post" action="/albums/smart/{{.ID}}/delete" data-confirm="Delete the smart album “{{.Name}}”? No images change."><button class="rupa-btn rupa-btn-ghost rupa-btn-sm" type="submit" aria-label="Delete {{.Name}}"><span class="rupa-icon rupa-icon-x" aria-hidden="true"></span></button></form>
