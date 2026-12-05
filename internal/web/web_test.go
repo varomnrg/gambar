@@ -212,6 +212,17 @@ func TestPrivateOriginCheck(t *testing.T) {
 	}
 }
 
+// Browsers send "Origin: null" on same-site form posts under Referrer-Policy no-referrer, which the
+// cross-site check refuses; gambar's pages must let their forms carry their origin.
+func TestFormsKeepTheirOrigin(t *testing.T) {
+	e := newEnv(t)
+	for _, base := range []string{e.priv.URL + "/images", e.pub.URL + "/"} {
+		if r, _ := get(t, base); r.Header.Get("Referrer-Policy") != "same-origin" {
+			t.Fatalf("%s Referrer-Policy %q", base, r.Header.Get("Referrer-Policy"))
+		}
+	}
+}
+
 func TestPrivatePages(t *testing.T) {
 	e := newEnv(t)
 	im := e.upload(t, core.UploadOpts{Public: true, Tags: []string{"asah"}})
