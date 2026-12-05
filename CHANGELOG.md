@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-05)
+
+- Pages are centred on wide screens (rupa v0.1.2); image pages use a wider layout to show more
+  images per row.
+- rupa's asset path follows the version in go.mod, so dependency updates need no code change.
+
 ## 0.1.1 (2026-12-05)
 
 - Fix: saving changes on the dashboard no longer fails with "cross-site request refused" in
