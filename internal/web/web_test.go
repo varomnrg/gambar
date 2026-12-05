@@ -143,7 +143,7 @@ func TestPublicRouter(t *testing.T) {
 	e.advance(2 * time.Hour)
 	paths := []string{
 		"/" + priv.Filename(), "/" + exp.Filename(), "/" + tr.Filename(),
-		"/" + pub.Code + ".jpg", "/" + pub.Code, "/" + strings.ToLower(pub.Code) + ".png",
+		"/" + pub.Code + ".jpg", "/" + pub.Code, "/" + swapCase(pub.Code) + ".png",
 		"/images", "/images/" + pub.Code, "/albums", "/trash", "/connect", "/settings",
 		"/thumb/" + pub.Code + ".jpg", "/file/" + pub.Filename(), "/original/" + pub.Code, "/static/app.js",
 	}
@@ -178,6 +178,20 @@ func TestPublicRouter(t *testing.T) {
 
 // The dashboard refuses cross-site posts and accepts the browser's own: including Chromium's
 // "Origin: null" form posts, which are recognised by Sec-Fetch-Site.
+// swapCase flips every letter's case, so the result never equals a code (strings.ToLower would,
+// when the random code happens to be all lower case).
+func swapCase(s string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r >= 'a' && r <= 'z':
+			return r - 32
+		case r >= 'A' && r <= 'Z':
+			return r + 32
+		}
+		return r
+	}, s)
+}
+
 func TestPrivateOriginCheck(t *testing.T) {
 	e := newEnv(t)
 	im := e.upload(t, core.UploadOpts{Public: true})
