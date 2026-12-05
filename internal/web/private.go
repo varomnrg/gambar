@@ -151,10 +151,12 @@ type page struct {
 	Flash   string
 	Error   string
 	Data    any
+	Wide    bool // media grids use rupa's wide page
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, name, nav, title string, data any) {
-	p := page{Title: title, Nav: nav, Version: core.Version, Data: data, Flash: r.URL.Query().Get("ok"), Error: r.URL.Query().Get("err")}
+	p := page{Title: title, Nav: nav, Version: core.Version, Data: data, Flash: r.URL.Query().Get("ok"), Error: r.URL.Query().Get("err"),
+		Wide: name == "images.html" || name == "albums.html" || name == "image.html"}
 	if u, err := s.App.St.DiskUsage(r.Context()); err == nil {
 		p.Counts.Images, p.Counts.Trash = u.Count-u.Trashed, u.Trashed
 	}

@@ -5,17 +5,33 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"runtime/debug"
 	"strings"
 
 	"github.com/varomnrg/rupa"
 )
 
-// RupaVersion is the pinned design library version (go.mod); it is part of the asset path so
-// rupa's one-year cache stays correct across upgrades.
-const RupaVersion = "v0.1.1"
+// RupaVersion is the pinned design library version, read from go.mod through the build info so a
+// dependency update changes it with no code edit. It is part of the asset path, so rupa's one-year
+// cache stays correct across upgrades.
+var RupaVersion = rupaVersion()
 
 // RupaPath is where rupa's files are served.
-const RupaPath = "/rupa/" + RupaVersion + "/"
+var RupaPath = "/rupa/" + RupaVersion + "/"
+
+func rupaVersion() string {
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		for _, d := range bi.Deps {
+			if d.Path == "github.com/varomnrg/rupa" {
+				if d.Replace != nil {
+					return "dev"
+				}
+				return d.Version
+			}
+		}
+	}
+	return "dev"
+}
 
 //go:embed static
 var static embed.FS

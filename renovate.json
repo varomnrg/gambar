@@ -3,7 +3,8 @@
   "extends": ["config:recommended", "github>varomnrg/rupa"],
   "packageRules": [
     {
-      "matchPackageNames": ["*", "!github.com/varomnrg/rupa"],
+      "description": "Only rupa merges itself (from rupa's preset); everything else waits for review.",
+      "matchPackageNames": ["!github.com/varomnrg/rupa", "!rupa", "!varomnrg/rupa"],
       "automerge": false
     }
   ]

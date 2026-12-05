@@ -38,7 +38,7 @@
       <label class="rupa-btn rupa-btn-accent" for="upload-input"><span class="rupa-icon rupa-icon-plus" aria-hidden="true"></span><span class="g-hide-sm">Upload</span></label>
       <input id="upload-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
     </div>
-    <div class="rupa-page">
+    <div class="rupa-page{{if .Wide}} rupa-page-wide{{end}}">
       {{if .Flash}}<div class="g-flash g-ok" role="status">{{.Flash}}</div>{{end}}
       {{if .Error}}<div class="g-flash g-err" role="alert">{{.Error}}</div>{{end}}
 {{end}}

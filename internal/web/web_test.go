@@ -227,7 +227,7 @@ func TestPrivatePages(t *testing.T) {
 	e := newEnv(t)
 	im := e.upload(t, core.UploadOpts{Public: true, Tags: []string{"asah"}})
 	for _, p := range []string{"/images", "/images?view=list&q=x", "/images/" + im.Code, "/albums", "/albums/smart/new",
-		"/trash", "/connect", "/settings", "/file/" + im.Filename(), "/original/" + im.Code, "/healthz", "/rupa/v0.1.1/rupa.css", "/static/app.css"} {
+		"/trash", "/connect", "/settings", "/file/" + im.Filename(), "/original/" + im.Code, "/healthz", RupaPath + "rupa.css", "/static/app.css"} {
 		if r, b := get(t, e.priv.URL+p); r.StatusCode != 200 {
 			t.Errorf("%s: %d %s", p, r.StatusCode, b)
 		}
