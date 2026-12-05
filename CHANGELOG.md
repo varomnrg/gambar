@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-05)
+
+- Fix: saving changes on the dashboard no longer fails with "cross-site request refused" in
+  browsers (pages now send their own origin on form posts).
+
 ## 0.1.0 (2026-12-04)
 
 First release.
