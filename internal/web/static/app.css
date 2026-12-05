@@ -45,6 +45,8 @@
 .g-kv td { padding: 6px 0; overflow-wrap: anywhere; }
 .g-ocr { max-height: 240px; overflow: auto; margin-top: var(--rupa-s2) !important; color: var(--rupa-ink-2); font-size: var(--rupa-text-sm); white-space: pre-wrap; }
 .g-stats-2 { grid-template-columns: 1fr 1fr; margin-bottom: var(--rupa-s3); }
+.g-prompt { margin-bottom: var(--rupa-s5); }
+.g-prompt code { white-space: normal; overflow-wrap: anywhere; }
 .g-new-token { margin-bottom: var(--rupa-s5); border-color: var(--rupa-accent); }
 .g-steps, .g-help { margin: var(--rupa-s2) 0; padding-left: 1.2em; color: var(--rupa-ink-2); line-height: 1.7; }
 .g-narrow { max-width: 720px; }

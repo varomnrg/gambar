@@ -20,7 +20,8 @@ claude mcp add --transport http gambar http://127.0.0.1:8080/mcp \
 
 Ask your agent to "upload this screenshot to gambar" and open the link. The dashboard is at
 <http://127.0.0.1:8080/>; its **Connect** page makes more named tokens (one per agent or computer)
-and shows how to add gambar to Claude Desktop and other apps. From source: `go run ./cmd/gambar`
+and shows how to add gambar to Claude Desktop and other apps, or gives you one prompt to paste into
+your agent so it sets gambar up itself from `/agent-guide.md`. From source: `go run ./cmd/gambar`
 (the text search inside images needs `tesseract` on the path).
 
 ## Features

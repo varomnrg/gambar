@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3 (2026-12-05)
+
+- Fix: saving on the dashboard was still refused in some browsers. The page set its own
+  no-referrer policy, so form posts said "Origin: null". The meta tag is gone, and the cross-site
+  check now uses Go's `CrossOriginProtection` (Sec-Fetch-Site, then Origin).
+- Agent guide at `/agent-guide.md` on both sites: what gambar is, how to connect every common
+  agent, how to upload one or many images, and the rules.
+- Connect page: a "Let your agent set it up" prompt to copy; right after you create a token, the
+  prompt includes it.
+
 ## 0.1.2 (2026-12-05)
 
 - Pages are centred on wide screens (rupa v0.1.2); image pages use a wider layout to show more

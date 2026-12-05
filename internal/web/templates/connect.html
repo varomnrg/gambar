@@ -4,10 +4,16 @@
 {{if $d.NewToken}}
 <div class="rupa-card g-new-token">
   <h2>Token for “{{$d.NewName}}”</h2>
-  <p class="rupa-muted g-small">Copy it now. It is shown only once.</p>
+  <p class="rupa-muted g-small">Copy it now. It is shown only once. The prompt below already contains it.</p>
   <div class="rupa-copy"><code>{{$d.NewToken}}</code><button class="rupa-btn rupa-btn-sm" type="button" data-copy="{{$d.NewToken}}"><span class="rupa-icon rupa-icon-copy" aria-hidden="true"></span>Copy</button></div>
 </div>
 {{end}}
+
+<div class="rupa-card g-prompt">
+  <h2>Let your agent set it up</h2>
+  <p class="rupa-muted g-small">Paste this into Claude, Codex, Cursor or any agent that can run commands. It reads the <a href="{{$d.GuideURL}}" target="_blank" rel="noopener">agent guide</a> and connects gambar for you.{{if not $d.NewToken}} Create a token first to include it, or the agent will ask for one.{{end}}</p>
+  <div class="rupa-copy g-mt-sm"><code>{{$d.Prompt}}</code><button class="rupa-btn rupa-btn-sm{{if $d.NewToken}} rupa-btn-primary{{end}}" type="button" data-copy="{{$d.Prompt}}"><span class="rupa-icon rupa-icon-copy" aria-hidden="true"></span>Copy prompt</button></div>
+</div>
 
 <div class="g-detail">
   <div>

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/varomnrg/gambar/internal/code"
+	"github.com/varomnrg/gambar/internal/config"
 	"github.com/varomnrg/gambar/internal/core"
 	"github.com/varomnrg/gambar/internal/mcpserver"
 	"github.com/varomnrg/gambar/internal/media"
@@ -87,11 +88,16 @@ type Server struct {
 	App      *core.App
 	misses   *Limiter // unknown public paths
 	authFail *Limiter // bad tokens and sessions
+	csrf     *http.CrossOriginProtection
 }
 
 // New returns the server.
 func New(app *core.App) *Server {
-	return &Server{App: app, misses: NewLimiter(30), authFail: NewLimiter(10)}
+	csrf := http.NewCrossOriginProtection()
+	csrf.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "cross-site request refused", http.StatusForbidden)
+	}))
+	return &Server{App: app, misses: NewLimiter(30), authFail: NewLimiter(10), csrf: csrf}
 }
 
 func (s *Server) ip(r *http.Request) string { return ClientIP(r, s.App.Cfg.ClientIPHeader) }
@@ -136,6 +142,7 @@ func (r *statusRecorder) Flush() {
 func (s *Server) Public() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", health)
+	mux.HandleFunc("GET "+AgentGuidePath, s.agentGuideHandler(func(c config.Config) string { return c.PublicBaseURL }))
 	m := s.mcp()
 	for _, method := range []string{"GET", "POST", "DELETE", "OPTIONS"} {
 		mux.Handle(method+" /mcp", m)

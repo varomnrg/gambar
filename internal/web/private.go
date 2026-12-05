@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/varomnrg/gambar/internal/config"
 	"github.com/varomnrg/gambar/internal/core"
 	"github.com/varomnrg/gambar/internal/media"
 	"github.com/varomnrg/gambar/internal/store"
@@ -80,6 +81,7 @@ func ago(t time.Time) string {
 func (s *Server) Private() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", health)
+	mux.HandleFunc("GET "+AgentGuidePath, s.agentGuideHandler(func(c config.Config) string { return c.PrivateBaseURL }))
 	m := s.mcp()
 	for _, method := range []string{"GET", "POST", "DELETE", "OPTIONS"} {
 		mux.Handle(method+" /mcp", m)
@@ -119,28 +121,12 @@ func (s *Server) Private() http.Handler {
 	return securityHeaders(mux)
 }
 
-// sameOrigin refuses state changes from other sites (the dashboard has no login, as folio's).
+// sameOrigin refuses state changes from other sites (the dashboard has no login, as folio's). It
+// uses Go's CrossOriginProtection: browsers mark every request with Sec-Fetch-Site, and older ones
+// with Origin; a same-origin form post passes even when the browser sends "Origin: null".
 func (s *Server) sameOrigin(next http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		o := r.Header.Get("Origin")
-		if o == "" {
-			if ref := r.Header.Get("Referer"); ref != "" {
-				if u, err := url.Parse(ref); err == nil {
-					o = u.Scheme + "://" + u.Host
-				}
-			}
-		}
-		if o == "" || (o != s.App.Cfg.PrivateBaseURL && !sameHost(o, r.Host)) {
-			http.Error(w, "cross-site request refused", http.StatusForbidden)
-			return
-		}
-		next(w, r)
-	}
-}
-
-func sameHost(origin, host string) bool {
-	u, err := url.Parse(origin)
-	return err == nil && u.Host == host
+	h := s.csrf.Handler(next)
+	return h.ServeHTTP
 }
 
 type page struct {
@@ -796,12 +782,20 @@ type connectData struct {
 	NewToken   string
 	PrivateMCP string
 	PublicMCP  string
+	GuideURL   string
+	Prompt     string // the copy-and-paste setup prompt; carries the new token when there is one
 }
 
 func (s *Server) connectPage(w http.ResponseWriter, r *http.Request) {
-	d := connectData{PrivateMCP: s.App.Cfg.PrivateBaseURL + "/mcp", PublicMCP: s.App.Cfg.PublicBaseURL + "/mcp"}
+	d := s.connectData("", "")
 	d.Tokens, _ = s.App.St.Tokens(r.Context())
 	s.render(w, r, "connect.html", "connect", "Connect", d)
+}
+
+func (s *Server) connectData(name, token string) connectData {
+	c := s.App.Cfg
+	return connectData{PrivateMCP: c.PrivateBaseURL + "/mcp", PublicMCP: c.PublicBaseURL + "/mcp", NewName: name, NewToken: token,
+		GuideURL: c.PublicBaseURL + AgentGuidePath, Prompt: s.SetupPrompt(token)}
 }
 
 func (s *Server) createToken(w http.ResponseWriter, r *http.Request) {
@@ -811,7 +805,7 @@ func (s *Server) createToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The token is shown once, on this response, and never stored in plain text.
-	d := connectData{PrivateMCP: s.App.Cfg.PrivateBaseURL + "/mcp", PublicMCP: s.App.Cfg.PublicBaseURL + "/mcp", NewName: t.Name, NewToken: value}
+	d := s.connectData(t.Name, value)
 	d.Tokens, _ = s.App.St.Tokens(r.Context())
 	w.Header().Set("Cache-Control", "no-store")
 	s.render(w, r, "connect.html", "connect", "Connect", d)

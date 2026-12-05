@@ -176,14 +176,16 @@ func TestPublicRouter(t *testing.T) {
 	}
 }
 
+// The dashboard refuses cross-site posts and accepts the browser's own: including Chromium's
+// "Origin: null" form posts, which are recognised by Sec-Fetch-Site.
 func TestPrivateOriginCheck(t *testing.T) {
 	e := newEnv(t)
 	im := e.upload(t, core.UploadOpts{Public: true})
-	post := func(origin string) int {
-		req, _ := http.NewRequest("POST", e.priv.URL+"/images/"+im.Code, strings.NewReader("action=trash"))
+	post := func(h map[string]string) int {
+		req, _ := http.NewRequest("POST", e.priv.URL+"/images/"+im.Code, strings.NewReader("action=star"))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		if origin != "" {
-			req.Header.Set("Origin", origin)
+		for k, v := range h {
+			req.Header.Set(k, v)
 		}
 		c := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 		r, err := c.Do(req)
@@ -193,22 +195,29 @@ func TestPrivateOriginCheck(t *testing.T) {
 		r.Body.Close()
 		return r.StatusCode
 	}
-	if c := post("https://evil.example"); c != 403 {
-		t.Errorf("cross-site: %d", c)
+	refused := []map[string]string{
+		{"Sec-Fetch-Site": "cross-site", "Origin": "https://evil.example"},
+		{"Sec-Fetch-Site": "same-site", "Origin": "https://other.atlas.example"},
+		{"Origin": "https://evil.example"},
 	}
-	if c := post(""); c != 403 {
-		t.Errorf("no origin: %d", c)
+	for _, h := range refused {
+		if c := post(h); c != 403 {
+			t.Errorf("%v: %d, want 403", h, c)
+		}
 	}
-	got, _ := e.app.St.Get(context.Background(), im.Code)
-	if got.Trashed() {
-		t.Fatal("refused request changed state")
+	if got, _ := e.app.St.Get(context.Background(), im.Code); got.Starred {
+		t.Fatal("a refused request changed state")
 	}
-	if c := post(e.priv.URL); c != http.StatusSeeOther {
-		t.Errorf("same origin: %d", c)
+	accepted := []map[string]string{
+		{"Sec-Fetch-Site": "same-origin", "Origin": "null"}, // Chromium form post under a no-referrer policy
+		{"Sec-Fetch-Site": "same-origin", "Origin": e.priv.URL},
+		{"Origin": e.priv.URL}, // older browser
+		{},                     // not a browser (curl)
 	}
-	got, _ = e.app.St.Get(context.Background(), im.Code)
-	if !got.Trashed() {
-		t.Fatal("same-origin trash did not apply")
+	for _, h := range accepted {
+		if c := post(h); c != http.StatusSeeOther {
+			t.Errorf("%v: %d, want 303", h, c)
+		}
 	}
 }
 
@@ -216,10 +225,47 @@ func TestPrivateOriginCheck(t *testing.T) {
 // cross-site check refuses; gambar's pages must let their forms carry their origin.
 func TestFormsKeepTheirOrigin(t *testing.T) {
 	e := newEnv(t)
+	if _, b := get(t, e.priv.URL+"/images"); bytes.Contains(b, []byte(`name="referrer"`)) {
+		t.Fatal("a referrer meta tag overrides the header")
+	}
 	for _, base := range []string{e.priv.URL + "/images", e.pub.URL + "/"} {
 		if r, _ := get(t, base); r.Header.Get("Referrer-Policy") != "same-origin" {
 			t.Fatalf("%s Referrer-Policy %q", base, r.Header.Get("Referrer-Policy"))
 		}
+	}
+}
+
+// The agent guide is public on both sites, carries this server's addresses and never a token; the
+// Connect page's setup prompt points at it and includes a token only right after it is created.
+func TestAgentGuideAndPrompt(t *testing.T) {
+	e := newEnv(t)
+	for _, base := range []string{e.pub.URL, e.priv.URL} {
+		r, b := get(t, base+AgentGuidePath)
+		if r.StatusCode != 200 || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/markdown") {
+			t.Fatalf("%s guide: %d %s", base, r.StatusCode, r.Header.Get("Content-Type"))
+		}
+		for _, want := range []string{e.pub.URL + "/mcp", e.priv.URL + "/connect", "create_upload_session", "Authorization: Bearer <token>"} {
+			if !bytes.Contains(b, []byte(want)) {
+				t.Errorf("%s guide lacks %q", base, want)
+			}
+		}
+	}
+	_, page := get(t, e.priv.URL+"/connect")
+	prompt := "Read " + e.pub.URL + AgentGuidePath + " and set up the gambar MCP server for me."
+	if !bytes.Contains(page, []byte(prompt)) || bytes.Contains(page, []byte("Use this token")) {
+		t.Fatal("connect page prompt")
+	}
+	req, _ := http.NewRequest("POST", e.priv.URL+"/tokens", strings.NewReader("name=Claude+on+Mac"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	r, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(r.Body)
+	r.Body.Close()
+	if !bytes.Contains(b, []byte(prompt+" Use this token: ")) || r.Header.Get("Cache-Control") != "no-store" {
+		t.Fatal("prompt with the new token")
 	}
 }
 
