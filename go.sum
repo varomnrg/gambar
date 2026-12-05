@@ -26,6 +26,8 @@ github.com/segmentio/encoding v0.5.4 h1:OW1VRern8Nw6ITAtwSZ7Idrl3MXCFwXHPgqESYfv
 github.com/segmentio/encoding v0.5.4/go.mod h1:HS1ZKa3kSN32ZHVZ7ZLPLXWvOVIiZtyJnO1gPH1sKt0=
 github.com/varomnrg/rupa v0.1.1 h1:k+2oWyBkQBzn9ibl2GhX4uNHxv1XE1M+pKw64yxRoNo=
 github.com/varomnrg/rupa v0.1.1/go.mod h1:DN6s2LxHR0kfXKw4ACtHbycnT8yKzV9z6N67YIQW5NU=
+github.com/varomnrg/rupa v0.1.2 h1:FFcFwzvjx8PGin6Ub4CJOqJZ87bjBg6maohmhnAp1eI=
+github.com/varomnrg/rupa v0.1.2/go.mod h1:DN6s2LxHR0kfXKw4ACtHbycnT8yKzV9z6N67YIQW5NU=
 github.com/yosida95/uritemplate/v3 v3.0.2 h1:Ed3Oyj9yrmi9087+NczuL5BwkIc4wvTb5zIM+UJPGz4=
 github.com/yosida95/uritemplate/v3 v3.0.2/go.mod h1:ILOh0sOhIJR3+L/8afwt/kE++YT040gmv5BQTMR2HP4=
 golang.org/x/image v0.48.0 h1:1AvuPcuoOTJpA7s4VZ5umrb90T3So0rkB/bSGmxkxik=
