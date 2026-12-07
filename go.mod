@@ -3,7 +3,7 @@ module github.com/varomnrg/gambar
 go 1.27.4
 
 require (
-	github.com/modelcontextprotocol/go-sdk v1.9.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/varomnrg/rupa v0.1.2
 	golang.org/x/image v0.48.0
 	modernc.org/sqlite v1.64.0
